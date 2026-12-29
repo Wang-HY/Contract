@@ -299,7 +299,7 @@ function cell(r,k){
  const v=esc(value(r,k));
  if(k==='no')return '<button class="link" data-open="'+r.id+'">'+v+'</button>';
  if(k==='status')return '<span class="badge '+(live(r)?'live':v==='未生效'?'future':'')+'" title="'+(r.voidAt?'作废时间 '+r.voidAt:r.type<2?'状态截止日 '+cutoff(r):'')+'">'+v+'</span>';
- if(k==='customer')return '<button class="link" data-cust="'+customers.indexOf(r.customer)+'">'+v+'</button>';
+ if(k==='customer')return '<span style="color:#222">'+v+'</span>';
  if(k==='files'&&r.files.length)return '<button class="link" data-files="'+r.id+'">'+v+'</button>';
  return v;
 }
@@ -337,7 +337,6 @@ $('grid').onclick=e=>{
  const d=b.dataset;
  if(d.sort){if(sort===d.sort){if(dir===-1)sort='';else dir=-1}else{sort=d.sort;dir=1}page=1;renderGrid()}
  if(d.open)openEditor(records.find(r=>r.id===+d.open));
- if(d.cust){who=+d.cust;detail=true;switchView()}
  if(d.files)downloadFiles(records.find(r=>r.id===+d.files).files);
 };
 function downloadFiles(list){
