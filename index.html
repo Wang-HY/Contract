@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FMS · 合同管理</title>
+<style>
+*{box-sizing:border-box}
+:root{--navy:#2c3a61;--border:#dfe3e8;--text:#3d4655;--muted:#778292;--blue:#1676d8}
+body{margin:0;color:var(--text);font:13px/1.55 "Microsoft YaHei","PingFang SC",Arial,sans-serif;background:#fff}
+button,input,select,textarea{font:inherit;color:inherit;outline:none}
+button,input,select,textarea,summary{border:1px solid var(--border);border-radius:3px;background:white;padding:5px 10px;min-height:31px}
+button,select,summary,input[type=checkbox],input[type=radio]{cursor:pointer}
+input,select,textarea{width:100%;min-width:0}
+input:focus,select:focus,textarea:focus,button:focus-visible,summary:focus-visible{border-color:#6079ae;box-shadow:0 0 0 2px #dbe6fa}
+button:hover:not(:disabled),summary:hover{color:var(--blue);border-color:#80adea}
+button:disabled{cursor:default;color:#bbc2cb;background:#f8f9fa}
+button.primary{background:var(--navy);border-color:var(--navy);color:white}
+button.primary:hover:not(:disabled){background:#435480;color:white}
+input[type=checkbox],input[type=radio]{width:15px;height:15px;margin:0 5px 0 0;vertical-align:middle;min-height:0;accent-color:var(--navy)}
+input[readonly],select:disabled{background:#f3f4f7;color:#606977}
+textarea{resize:vertical;min-height:67px;line-height:1.7}
+[hidden]{display:none!important}
+header{height:47px;display:flex;align-items:center;padding:0 19px;gap:14px;border-bottom:1px solid #eef0f3}
+header img{width:99px}
+header strong{font-size:19px;color:var(--navy);padding-left:14px;border-left:1px solid var(--border);line-height:21px}
+.right{margin-left:auto;display:flex;gap:14px;align-items:center}
+.org{border:1px solid var(--border);border-radius:4px;padding:4px 11px;font-size:12px}
+.avatar{border-radius:50%;background:#446bb8;color:white;padding:7px 6px;font-size:12px}
+aside{position:fixed;top:47px;bottom:0;width:55px;background:var(--navy);overflow:auto;scrollbar-width:none}
+aside img{width:100%;display:block}
+main{margin-left:55px;display:flex;flex-direction:column;height:calc(100dvh - 47px);min-height:410px}
+nav{display:flex;align-items:end;gap:3px;background:#f1f2f4;padding:7px 18px 0;min-height:41px;overflow:auto;flex-shrink:0}
+nav button,nav span{border:none;padding:7px 16px;background:transparent;white-space:nowrap;min-height:34px;font-size:12px}
+nav button.active{background:white;border-radius:5px 5px 0 0;color:var(--navy);font-weight:bold}
+nav span{color:#6d7789}
+#customerHeader{display:flex;align-items:center;gap:24px;padding:12px 0 0;border-bottom:1px solid #ebedf0;white-space:nowrap;overflow:auto}
+#customerHeader span{padding:6px 8px 10px;color:#727c8a}
+#customerHeader .active{border-bottom:2px solid var(--navy);color:var(--navy);font-weight:bold}
+#customerHeader select{width:220px;margin:0 0 7px auto}
+.content{padding:0 19px;display:flex;flex:1;flex-direction:column;min-height:0}
+.tabs{display:flex;border-bottom:1px solid var(--border);gap:5px;padding-top:9px;overflow:auto;flex-shrink:0}
+.tabs button{border:none;background:white;padding:9px 17px;white-space:nowrap;border-bottom:2px solid transparent;border-radius:0}
+.tabs button.active{border-color:var(--navy);color:var(--navy);font-weight:bold}
+.tabs small{font-size:12px;color:var(--muted);margin-left:3px}
+#filters{padding:13px 0;display:flex;flex-wrap:wrap;gap:9px;align-items:center;border-bottom:1px solid #eceff2;flex-shrink:0}
+.field{display:flex;align-items:center;border:1px solid var(--border);border-radius:3px;width:clamp(150px,14vw,225px);min-height:32px;position:relative;background:white}
+.field>span{white-space:nowrap;font-size:12px;color:#454f62;padding:0 0 0 10px}
+.field>input,.field>select,.field>textarea,.field>summary{border:0;font-size:12px;padding:4px 8px;min-height:30px;min-width:0;box-shadow:none;flex:1}
+.field>textarea{height:30px;resize:none;white-space:nowrap}
+.field:focus-within{border-color:#617eaf}
+.field summary{list-style:none;display:flex;align-items:center;gap:5px;white-space:nowrap}
+.field summary:after{content:"⌄";margin-left:auto;color:#8491a3}
+.field details{flex:1;min-width:0}
+.field details summary{overflow:hidden;white-space:nowrap;display:flex;padding:6px 9px;border:0;color:#728099;font-size:12px}
+.panel{position:absolute;top:100%;left:0;z-index:10;border:1px solid var(--border);box-shadow:0 4px 14px #1429541a;background:white;padding:11px;width:max-content;max-width:300px;border-radius:4px}
+.panel label{display:block;line-height:29px}
+.panel input[type=date]{width:142px}
+#extra{width:100%;display:flex;flex-wrap:wrap;gap:9px}
+.actions{padding:11px 0;display:flex;gap:8px;align-items:center;flex-shrink:0}
+.actions button,#filters button{padding:5px 16px}
+.actions .add{font-size:20px;line-height:1;padding:4px 14px}
+.actions .tail{margin-left:auto;display:flex;align-items:center;gap:9px;font-size:12px;color:var(--muted)}
+.grid{flex:1;min-height:125px;overflow:auto;border:1px solid #e6e9ec;position:relative;scrollbar-color:#dce0e6 #fafafa;scrollbar-width:thin}
+table{border-collapse:separate;border-spacing:0;width:100%;font-size:12px;white-space:nowrap;text-align:left}
+th,td{padding:8px 10px;border-bottom:1px solid #ebedf0;height:37px;max-width:183px;text-overflow:ellipsis;overflow:hidden}
+th{position:sticky;top:0;background:#f3f4f6;z-index:2;font-weight:500;color:#384153}
+th+th:before{content:"";position:absolute;left:0;height:13px;top:13px;border-left:1px solid #dadddf}
+th:first-child,td:first-child{width:40px;padding:0 12px}
+th:nth-child(2),td:nth-child(2){position:sticky;left:0;background:white;z-index:1}
+th:nth-child(2){background:#f3f4f6;z-index:3}
+tbody tr:hover td{background:#f5f8fd}
+tbody tr.selected td{background:#edf4ff}
+.link,.sort{border:none;background:none;color:var(--blue);padding:0;min-height:0;font-size:12px}
+.sort{color:inherit;font-weight:500}
+.sort i{font-style:normal;color:#a8b1c0;margin-left:5px}
+.sort.on i{color:var(--blue)}
+.badge{border:1px solid #c8d0d6;border-radius:12px;font-size:12px;padding:1px 8px;color:#838b95;background:white}
+.badge.live{border-color:#a9d78e;color:#569631;background:#fbfff9}
+.badge.future{color:#3576c8;border-color:#bdd4ef;background:#f7faff}
+.empty{display:grid;place-items:center;height:calc(100% - 40px);color:#818c9c}
+footer{display:flex;gap:9px;align-items:center;justify-content:flex-end;padding:10px 0;font-size:12px}
+footer select{width:105px}footer button{padding:2px 10px;min-height:27px}
+dialog{padding:0;border:0;border-radius:6px;color:var(--text);box-shadow:0 10px 50px #13284a30;width:min(1020px,95vw);max-width:95vw;max-height:92dvh}
+dialog::backdrop{background:#16233b59}
+dialog.small{width:min(570px,94vw)}
+dialog.wide{width:min(1200px,96vw)}
+dialog.choices{width:min(850px,96vw)}
+.creditOptions{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+.creditOptions:has(.creditOption:only-child){grid-template-columns:1fr}
+.creditOption{cursor:pointer;border:1px solid #dce2eb;border-radius:6px;padding:17px 20px;display:flex;flex-direction:column;gap:11px;min-width:0}
+.creditOption:hover{border-color:#8aa3cc}
+.creditOption:has(input:checked){border-color:var(--navy);box-shadow:inset 0 0 0 1px var(--navy);background:#f7f9fd}
+.creditOption:focus-within{outline:2px solid #8aaddc;outline-offset:2px}
+.creditTitle{display:flex;align-items:center;gap:6px;font-size:15px;color:var(--navy);font-weight:600}
+.creditTitle input{width:17px;height:17px}
+.creditInfo{display:grid;grid-template-columns:auto 1fr;gap:9px 15px;margin:0;font-size:13px}
+.creditInfo dt{color:#697486}
+.creditInfo dd{margin:0;text-align:right;overflow-wrap:anywhere}
+#impact:empty{display:none}
+#impact:not(:empty){margin-top:15px}
+@media(max-width:760px){.creditOptions{grid-template-columns:1fr}.creditOption{padding:13px 14px}.creditInfo{gap:5px 10px}}
+.dhead,.dfoot{display:flex;align-items:center;padding:13px 22px;border-bottom:1px solid #eceef1;gap:10px}
+.dhead strong{font-size:16px;font-weight:600}
+.dhead button{margin-left:auto;border:none;font-size:20px;padding:0 5px;color:#748095}
+.dfoot{border-top:1px solid #eceef1;border-bottom:0;justify-content:end}
+.dfoot button{min-width:86px}
+.dbody{padding:19px 23px;overflow:auto;max-height:calc(92dvh - 123px)}
+.formgrid{display:grid;grid-template-columns:1fr 1fr;gap:30px}
+.row{display:grid;grid-template-columns:105px 1fr;align-items:start;gap:10px;margin-bottom:12px}
+.row>label{text-align:right;padding-top:6px}
+.req:before{content:"*";color:#ed504b;padding-right:4px}
+.pair,.radios{display:flex;align-items:center;gap:10px;min-height:32px}
+.radios label{cursor:pointer;white-space:nowrap}
+.pair select{max-width:42%}
+#simulate{color:#2c4d83;border-color:#bccbe0}#simulate:hover{background:#f3f7fe}
+.row .file{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.row .file span{overflow-wrap:anywhere}
+
+
+.summary{font-size:12px;color:#6b7686;padding:10px 0;border-top:1px solid #eee}
+.notice{background:#fff7e8;color:#986119;padding:10px 13px;border:1px solid #f9e2b1;border-radius:4px;margin-bottom:14px}
+.preview{display:grid;grid-template-columns:1fr 24px 1fr;align-items:center;text-align:center;margin:15px 0;background:#f4f6fa;padding:17px 10px;border-radius:4px}
+.preview b{display:block;font-size:17px;color:#293b63}
+#confirm .grid{max-height:235px;min-height:0;margin-bottom:14px}
+#confirm td:first-child{width:40px}
+#confirm tr{cursor:pointer}
+#confirm td:nth-child(2){position:static}
+#toast{position:fixed;top:65px;left:50%;transform:translateX(-50%);background:#263956;color:#fff;box-shadow:0 4px 15px #17355324;z-index:30;border-radius:4px;padding:10px 20px;pointer-events:none}
+.error{color:#b53836;font-size:13px;margin-right:auto}
+button:disabled{pointer-events:auto}
+@media(max-width:900px){.formgrid{grid-template-columns:1fr;gap:0}.org{display:none}.content{padding:0 10px}.actions .tail{gap:4px}.actions .tail span{display:none}.tabs button{padding:8px 10px}#filters{max-height:32vh;overflow:auto}.field{width:46%}.panel{position:fixed;top:30%;left:10%}}
+@media(max-width:600px){aside{display:none}main{margin:0}.row{grid-template-columns:88px 1fr}.dbody{padding:15px 10px}.actions button{padding:5px 9px}.right{gap:5px}header{padding:0 10px}nav{padding-left:5px}nav button,nav span{padding:6px}.radios{flex-wrap:wrap}.actions .tail{font-size:11px}#filters button{padding:5px 10px}}
+</style>
+</head>
+<body>
+<header><img src="data:image/png;base64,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" alt="网优达集团"><strong>FMS</strong><div class="right"><span class="org">网优达（深圳）</span><button id="creditList">信控管理</button><span class="avatar">蓝月</span></div></header>
+<aside><img src="data:image/png;base64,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" alt="FMS 模块导航"></aside>
+<main>
+<nav><span>首页</span><button id="all">合同信息</button><button id="detail">客商信息编辑 (WH0233)</button></nav>
+<div class="content">
+<div id="customerHeader" hidden><span>基础信息</span><span>文档管理</span><span>模板设置</span><span>成本方案</span><span class="active">合同管理</span><span>日志</span><select id="customerPick" aria-label="切换客商"></select></div>
+<div class="tabs" id="tabs"></div>
+<form id="filters"></form>
+<div class="actions"><button class="primary add" id="add" title="新增合同" aria-label="新增合同">＋</button><span id="voidWrap"><button id="voidBtn">作废</button></span><button id="download">下载附件</button><div class="tail"><button id="simulate">模拟日期重叠</button><span id="count"></span><button id="columns">列设置</button></div></div>
+<div class="grid" id="grid"></div>
+<footer id="pager"></footer>
+</div>
+</main>
+<dialog id="editor"></dialog><dialog id="confirm"></dialog><div id="toast" hidden role="status"></div>
+<script>
+'use strict';
+const $=id=>document.getElementById(id);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const types=['客户服务合同','供应商服务合同','付款委托协议','付款计划书'];
+const customers=[
+ '星屿蓝帆贸易有限公司','云栖海棠供应链有限公司','澄湾星港国际物流有限公司','青禾远屿商贸有限公司',
+ '白鹭微光进出口有限公司','拾光云帆电子有限公司','青岚逐浪货运有限公司','南舟星河贸易有限公司',
+ '赤霞云桥物流有限公司','霁月星港供应链有限公司','落帆远岸有限公司','星澜栖木商贸有限公司',
+ '雾岛青航物流有限公司','麦穗云海进出口有限公司','溪桥蓝羽供应链有限公司','知夏海湾贸易有限公司',
+ '珊瑚云帆物流有限公司','星桥远航商贸有限公司','云杉星屿货运有限公司','雁栖海岸贸易有限公司',
+ '赤羽蓝湾物流有限公司','雪松海桥贸易有限公司','青云星帆供应链有限公司','风铃远海实业有限公司',
+ '海棠浅湾国际贸易有限公司','星辰浮岛物流有限公司','蓝鲸青禾商贸有限公司','九曲星帆供应链有限公司',
+ '海风知岸物流有限公司','晨屿望潮商贸有限公司','橙湾白帆进出口有限公司'
+];
+const orgs=['网优达（上海）供应链管理有限公司','网优达（深圳）国际物流有限公司','宁波网优达海外物流有限公司'];
+const courts=['宁波海事法院','广州海事法院','上海海事法院','其他'];
+const users=['蓝月','陈明','李佳','王磊'];
+const currencies=['CNY','USD','EUR','HKD','JPY','GBP'];
+const terms={"claim":"关于赔偿的约定，若在代理海运、陆运等运输过程中由于乙方过失导致的货物问题，包括丢失、损坏、落水等情况发生的，乙方按照问题发生的地点和区段依法赔偿货物合理的市场采购货值或货物减值损失。","advance":"乙方为甲方提供BOND清关，因为货物和资料问题被海关或其他部门罚没、征收反倾销税、退运、保证金等，甲方应自行承担，乙方先行垫付的，有权向甲方追偿，甲方应在10个工作日内支付相同金额给乙方；使用自有BOND清关不承担任何由于货物或BOND等原因引起的额外费用、责任和风险等，乙方先行支付的，有权向甲方追偿，甲方应在10个工作日内支付相同金额给乙方。","lien":"在乙方履行合同义务没有重大过失的情况下，甲方不应以任何非正当理由而拒付。在甲方未足额付款或指定的第三方未足额付款的情况下，乙方有权暂停为甲方提供后续服务并留置甲方的运输单据和货物，由此引起的损失和费用由甲方负责。"};
+const names={no:'合同号',customer:'客商名称',party:'甲方',org:'乙方',template:'模板类型',start:'生效日期',end:'失效日期',status:'合同状态',amount:'合同额度',currency:'合同额度币种',guarantee:'担保方',renew:'自动续约',court:'管辖法院',claim:'索赔条款',special:'特殊要求',exchange:'汇率折算',advance:'清关垫付款支付及时间',lien:'留置权条款',memo:'备注',platform:'第三方平台',company:'第三方公司',person:'个人',paydate:'付款日期',paid:'是否付款',summary:'摘要',files:'附件',creator:'创建人',created:'创建时间',updater:'更新人',updated:'更新时间'};
+const columns=[['template','start','end','status','amount','currency','guarantee','renew','court','claim','special','exchange','advance','lien','memo'],['start','end','status','renew','memo'],['status','platform','company','person'],['status','paydate','amount','currency','paid','summary']];
+const today=new Date().toLocaleDateString('sv-SE');
+const dateAt=(y,m,d)=>new Date(+today.slice(0,4)+y,m-1,d).toLocaleDateString('sv-SE');
+const stamp=()=>new Date().toLocaleString('sv-SE');
+const fmt=num=>Number(num).toLocaleString('en-US',{minimumFractionDigits:2,maximumFractionDigits:2});
+const money=(a,c)=>a==null||a===''?'未维护':fmt(a)+' '+c;
+const opts=(list,value='',hint='请选择')=>(hint?'<option value="">'+hint+'</option>':'')+list.map(x=>'<option '+(x===value?'selected':'')+'>'+esc(x)+'</option>').join('');
+const titleFor=i=>customers[i]+'（结算抬头）';
+const cutoff=r=>{
+ if(r.renew!=='是'||r.cycle==='自定义'||!r.cycle||!r.end)return r.end;
+ const [y,m,d]=r.end.split('-').map(Number);
+ const at=new Date(y,m-1+(r.cycle==='按年'?12:1)*Number(r.length),1);
+ at.setDate(Math.min(d,new Date(at.getFullYear(),at.getMonth()+1,0).getDate()));
+ return at.toLocaleDateString('sv-SE');
+};
+const status=r=>r.voidAt?'已失效':r.type>1?'生效中':r.start>today?'未生效':cutoff(r)<today?'已失效':'生效中';
+const live=r=>status(r)==='生效中';
+const overlap=(r,c)=>r.start<=c.end&&cutoff(r)>=c.start;
+const attach=(name,body)=>new File([body],name,{type:'text/plain;charset=utf-8'});
+const base=(i,type,no)=>({id:++serial,type,no,customer:customers[i],party:customers[i],org:orgs[i%3],template:'标准',start:dateAt(-1,1,1),end:dateAt(0,12,31),renew:'否',cycle:'按月',length:'3',amount:'',currency:'',creator:users[i%4],updater:users[i%4],created:dateAt(-1,12,9)+' 09:16',updated:dateAt(0,1,3)+' 16:20',files:[],...type===0?terms:{}});
+let serial=0,records=[],credits=[],tab=0,detail=false,who=0,sort='',dir=1,page=1,limit=20,selected=new Set(),hiddenCols=new Set(),query={},draft,original,files,toastTimer;
+const seeds=['HT-1001','333','HT-2026-08','HT-123100','HT-120716','HT-120603','KS-005','XM-2026-09','HH-120173','HT-120511','SH-2026-05','HT-120322','XH-0321','DY-0112','YY-0216','QD-0128','HT-0168','YF-0125','HC-0235','JY-0225','TJ-0209','AD-0116','HZ-0237','FY-0127','SH-1218','QL-0525','JT-0325','HF-0522','ZC-0322','HS-0419','HX-0516'];
+customers.forEach((name,i)=>{
+ const r=base(i,0,seeds[i]);
+ r.amount=['100000','80000','','1250.25','50000','30000','10000','20000'][i%8];
+ if(i>0&&i%4===0)r.end=dateAt(0,6,30);if(i%3===1)r.start=dateAt(0,1,1);
+ r.currency=r.amount?i%6===4?'USD':'CNY':'';
+ r.court=courts[i%4];r.other=i%4===3?'厦门海事法院':'';
+ if(i%4===0){r.renew='是';r.cycle='按月'}
+ if(i%5===2){r.end=dateAt(-1,12,31);r.renew='否'}
+ if(i%7===5){r.start=dateAt(1,1,1);r.end=dateAt(1,12,31)}
+ if(i%8===3)r.party=titleFor(i);
+ if(i%3===0)r.files=[attach(r.no+'.txt',r.no+' '+name+' 合同附件示例')];
+ if(i===9)r.voidAt=stamp();
+ if(i===0){r.credit=1;r.settle='月结';r.basis='实际开航';r.month='N-2';r.day='15'}
+ records.push(r);
+});
+for(let i=0;i<9;i++)records.push({...base(i,1,'GY-'+(1001+i)),amount:'12000',currency:'CNY'});
+for(let i=0;i<5;i++)records.push({...base(i,2,'WT-'+(1001+i)),company:customers[i],files:[attach('付款委托协议-'+i+'.txt','付款委托协议示例')]});
+for(let i=0;i<6;i++)records.push({...base(i,3,'JH-'+(1001+i)),paydate:dateAt(0,12,20),amount:'5600',currency:'CNY',paid:i%2?'是':'否',summary:'海运费用'});
+credits=[
+ {id:1,customer:customers[0],start:records[0].start,end:cutoff(records[0]),amount:'80000',currency:'CNY',settle:'月结',basis:'实际开航',month:'N-2',day:'15',owner:records[0].id},
+ {id:2,customer:customers[1],start:dateAt(-1,1,1),end:dateAt(1,12,31),amount:'100000',currency:'CNY',settle:'月结',basis:'实际开航',month:'N-1',day:'20'},
+ {id:3,customer:customers[1],start:dateAt(-1,6,1),end:dateAt(1,6,30),amount:'50000',currency:'USD',settle:'固定日期',basis:'实际到港',days:'1',month:'N-2',day:'12'}
+];
+const creditFor=id=>credits.find(c=>c.id===id);
+const ownerNo=c=>records.find(r=>r.id===c.owner)?.no||'—';
+const scoped=()=>records.filter(r=>!detail||r.customer===customers[who]);
+const allRows=()=>scoped().filter(r=>r.type===tab);
+const currentColumns=()=>['no',...detail?[]:['customer'],'party','org',...columns[tab],'files','creator','created','updater','updated'];
+function toast(message){
+ clearTimeout(toastTimer);
+ $('toast').textContent=message;$('toast').hidden=false;
+ toastTimer=setTimeout(()=>$('toast').hidden=true,2800);
+}
+function switchView(next=tab){
+ tab=next;page=1;sort='';query={};selected.clear();
+ $('all').classList.toggle('active',!detail);$('detail').classList.toggle('active',detail);
+ $('customerHeader').hidden=!detail;
+ $('detail').textContent='客商信息编辑 ('+(who===0?'WH0233':'WH'+(233+who))+')';
+ $('customerPick').value=customers[who];
+ renderTabs();renderFilters();renderGrid();
+}
+function renderTabs(){
+ $('simulate').hidden=tab!==0;
+ $('tabs').innerHTML=types.map((t,i)=>'<button class="'+(i===tab?'active':'')+'" data-tab="'+i+'">'+t+'<small>('+scoped().filter(r=>r.type===i).length+')</small></button>').join('');
+}
+$('tabs').onclick=e=>{const b=e.target.closest('button');if(b)switchView(+b.dataset.tab)};
+$('all').onclick=()=>{detail=false;switchView()};
+$('detail').onclick=()=>{detail=true;switchView()};
+$('customerPick').innerHTML=opts(customers,'','');
+$('customerPick').onchange=e=>{who=customers.indexOf(e.target.value);switchView()};
+function filterField(k,list,kind='text'){
+ const label='<span>'+names[k]+'</span>';
+ let control='<input name="'+k+'" placeholder="请输入" aria-label="'+names[k]+'">';
+ if(k==='no')control='<textarea name="no" rows="1" aria-label="合同号" placeholder="请输入"></textarea>';
+ if(kind==='select')control='<select name="'+k+'" aria-label="'+names[k]+'">'+opts(list)+'</select>';
+ if(kind==='multi'||kind==='date'){
+  const inner=kind==='multi'?list.map(x=>'<label><input type="checkbox" name="'+k+'" value="'+esc(x)+'">'+x+'</label>').join(''):'<input type="date" name="'+k+'From" aria-label="起始日期"> 至 <input type="date" name="'+k+'To" aria-label="结束日期">';
+  control='<details><summary>'+(kind==='date'?'日期起止':'请选择')+'</summary><div class="panel">'+inner+'</div></details>';
+ }
+ return '<div class="field">'+label+control+'</div>';
+}
+function renderFilters(){
+ const first=[...detail?[]:[filterField('customer',customers,'select')],filterField('no'),filterField('party'),filterField('org',orgs,'multi')];
+ let extra=[filterField('creator',users,'select'),filterField('updater',users,'select'),filterField('created',null,'date'),filterField('updated',null,'date')];
+ if(tab<2){
+  if(detail)first.push(filterField('start',null,'date'));else extra.push(filterField('start',null,'date'));
+  extra.push(filterField('end',null,'date'),filterField('status',['未生效','生效中','已失效'],'select'),filterField('renew',['是','否'],'select'));
+  if(tab===0)extra.push(filterField('court',courts,'multi'));
+ }else if(tab===2)extra.push(...['platform','company','person'].map(k=>filterField(k)));
+ else extra.push(filterField('paydate',null,'date'),filterField('paid',['是','否'],'select'));
+ $('filters').innerHTML=first.join('')+'<button id="more" type="button" aria-label="更多查询条件" title="更多查询条件">＋</button><button id="reset" type="button">重置</button><button class="primary">查询</button><div id="extra" hidden>'+extra.join('')+'</div>';
+ $('more').onclick=()=>{$('extra').hidden=!$('extra').hidden;$('more').textContent=$('extra').hidden?'＋':'−'};
+ $('reset').onclick=()=>{renderFilters();query={};page=1;selected.clear();renderGrid()};
+}
+document.addEventListener('click',e=>document.querySelectorAll('details[open]').forEach(x=>{if(!x.contains(e.target))x.open=false}));
+$('filters').onchange=e=>{
+ const d=e.target.closest('details');if(!d)return;
+ const vals=Array.from(d.querySelectorAll('input:checked, input[type=date]')).map(x=>x.value).filter(Boolean);
+ d.querySelector('summary').textContent=vals.length?vals.join('、'):(e.target.type==='date'?'日期起止':'请选择');
+};
+$('filters').onsubmit=e=>{
+ e.preventDefault();const form=new FormData(e.target);const nextQuery={};
+ for(const [k,v] of form)if(v.trim())nextQuery[k]=form.getAll(k);
+ for(const k of ['created','updated','start','end','paydate'])if(nextQuery[k+'From']?.[0]>nextQuery[k+'To']?.[0]){toast('开始日期不能晚于结束日期');return}
+ query=nextQuery;page=1;selected.clear();renderGrid();
+};
+function matches(r){
+ return Object.entries(query).every(([k,a])=>{
+  const v=a[0].trim();
+  if(k==='no'){const parts=v.split(/[,，\n]+/).map(x=>x.trim()).filter(Boolean);return !parts.length|| (parts.length===1?r.no===parts[0]:parts.some(x=>r.no.includes(x)))}
+  if(k.endsWith('From'))return r[k.slice(0,-4)]?.slice(0,10)>=v;
+  if(k.endsWith('To'))return r[k.slice(0,-2)]?.slice(0,10)<=v;
+  if(['party','company','platform','person'].includes(k))return (r[k]||'').toLowerCase().includes(v.toLowerCase());
+  return a.includes(k==='status'?status(r):r[k]);
+ });
+}
+function value(r,k){
+ if(k==='status')return status(r);
+ if(k==='files')return r.files.length?r.files.length+' 个附件':'—';
+ if(k==='court'&&r.court==='其他')return '其他（'+r.other+'）';
+ if(k==='amount'&&r.amount!=='')return fmt(r.amount);
+ if(k==='renew'&&r.renew==='是')return r.cycle==='自定义'?'自定义':r.length+(r.cycle==='按月'?'个月':'年');
+ return r[k]||'—';
+}
+function cell(r,k){
+ const v=esc(value(r,k));
+ if(k==='no')return '<button class="link" data-open="'+r.id+'">'+v+'</button>';
+ if(k==='status')return '<span class="badge '+(live(r)?'live':v==='未生效'?'future':'')+'" title="'+(r.voidAt?'作废时间 '+r.voidAt:r.type<2?'状态截止日 '+cutoff(r):'')+'">'+v+'</span>';
+ if(k==='customer')return '<button class="link" data-cust="'+customers.indexOf(r.customer)+'">'+v+'</button>';
+ if(k==='files'&&r.files.length)return '<button class="link" data-files="'+r.id+'">'+v+'</button>';
+ return v;
+}
+let visible=[];
+function renderGrid(){
+ const rows=allRows().filter(matches);
+ if(sort)rows.sort((a,b)=>a[sort].localeCompare(b[sort])*dir);
+ const pages=Math.max(1,Math.ceil(rows.length/limit));page=Math.min(page,pages);
+ visible=rows.slice((page-1)*limit,page*limit);
+ const cols=currentColumns().filter(k=>!hiddenCols.has(k));
+ const titles=cols.map(k=>'<th>'+(['start','end'].includes(k)?'<button class="sort '+(sort===k?'on':'')+'" data-sort="'+k+'">'+names[k]+'<i>'+(sort===k?(dir===1?'↑':'↓'):'↕')+'</i></button>':names[k])+'</th>').join('');
+ $('grid').innerHTML='<table><thead><tr><th><input type="checkbox" aria-label="全选本页" id="checkAll"></th>'+titles+'</tr></thead><tbody>'+visible.map(r=>'<tr data-id="'+r.id+'"><td><input type="checkbox" aria-label="选择 '+esc(r.no)+'" data-id="'+r.id+'"></td>'+cols.map(k=>'<td title="'+esc(value(r,k))+'">'+cell(r,k)+'</td>').join('')+'</tr>').join('')+'</tbody></table>'+(visible.length?'':'<div class="empty">暂无数据</div>');
+ $('pager').innerHTML='<span>共 '+rows.length+' 条</span><select id="pageSize" aria-label="每页条数">'+[10,20,50].map(n=>'<option value="'+n+'" '+(n===limit?'selected':'')+'>'+n+' 条/页</option>').join('')+'</select><button data-page="-1" '+(page===1?'disabled':'')+'>‹</button>'+page+' / '+pages+'<button data-page="1" '+(page===pages?'disabled':'')+'>›</button>';
+ $('pageSize').onchange=e=>{limit=+e.target.value;page=1;renderGrid()};
+ updateSelection();
+}
+$('pager').onclick=e=>{if(e.target.dataset.page){page+=+e.target.dataset.page;renderGrid()}};
+function updateSelection(){
+ const n=visible.filter(r=>selected.has(r.id)).length;
+ $('checkAll').checked=n===visible.length&&n>0;$('checkAll').indeterminate=n>0&&n<visible.length;
+ $('grid').querySelectorAll('tbody tr').forEach(tr=>{
+  const active=selected.has(+tr.dataset.id);tr.classList.toggle('selected',active);tr.querySelector('input').checked=active;
+ });
+ const expired=records.some(r=>selected.has(r.id)&&status(r)==='已失效');
+ $('voidBtn').disabled=!selected.size||expired;$('voidWrap').title=expired?'已失效的合同不能作废':'';
+ $('download').disabled=!selected.size;$('count').textContent=selected.size?'已选 '+selected.size+' 条':'';
+}
+$('grid').onchange=e=>{
+ const x=e.target;
+ for(const id of x.id==='checkAll'?visible.map(r=>r.id):[+x.dataset.id])x.checked?selected.add(id):selected.delete(id);
+ updateSelection();
+};
+$('grid').onclick=e=>{
+ const b=e.target.closest('button');if(!b)return;
+ const d=b.dataset;
+ if(d.sort){if(sort===d.sort){if(dir===-1)sort='';else dir=-1}else{sort=d.sort;dir=1}page=1;renderGrid()}
+ if(d.open)openEditor(records.find(r=>r.id===+d.open));
+ if(d.cust){who=+d.cust;detail=true;switchView()}
+ if(d.files)downloadFiles(records.find(r=>r.id===+d.files).files);
+};
+function downloadFiles(list){
+ if(!list.length)return toast('所选合同暂无附件');
+ for(const file of list){
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=file.name;a.click();
+  setTimeout(()=>URL.revokeObjectURL(a.href),3000);
+ }
+}
+$('download').onclick=()=>downloadFiles(records.filter(r=>selected.has(r.id)).flatMap(r=>r.files));
+function modal(box,title,body,actions,cls=''){
+ box.onclose=()=>{if(!box.open)box.replaceChildren()};
+ box.className=cls;
+ box.innerHTML='<div class="dhead"><strong>'+title+'</strong><button aria-label="关闭" data-close>×</button></div><div class="dbody">'+body+'</div><div class="dfoot"><span class="error" role="alert"></span>'+actions+'</div>';
+ box.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>box.close());
+ if(!box.open)box.showModal();
+}
+const cancel='<button data-close>取消</button>';
+const ok=label=>'<button class="primary" id="ok">'+label+'</button>';
+$('columns').onclick=()=>{
+ modal($('confirm'),'列设置','<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'+currentColumns().slice(1).map(k=>'<label><input type="checkbox" value="'+k+'" '+(!hiddenCols.has(k)?'checked':'')+'>'+names[k]+'</label>').join('')+'</div>',cancel+ok('确定'),'small');
+ $('ok').onclick=()=>{for(const el of $('confirm').querySelectorAll('input'))el.checked?hiddenCols.delete(el.value):hiddenCols.add(el.value);$('confirm').close();renderGrid()};
+};
+$('voidBtn').onclick=()=>{
+ const rows=records.filter(r=>selected.has(r.id));
+ modal($('confirm'),'作废合同','<p>确认作废选中的 '+rows.length+' 份合同？作废后合同状态变为已失效。</p><p>'+rows.map(r=>esc(r.no)).join('、')+'</p>'+ (rows.some(r=>r.credit)?'<div class="notice">关联合同独占的信控将停用，保留原授信和历史占用。</div>':''),cancel+ok('确认作废'),'small');
+ $('ok').onclick=()=>{
+  for(const r of rows){r.voidAt=stamp();r.updated=r.voidAt;r.updater=users[0];if(r.credit)creditFor(r.credit).stopped=true}
+  selected.clear();$('confirm').close();renderGrid();toast('已作废 '+rows.length+' 份合同');
+ };
+};
+function input(k,v,attr=''){
+ return '<input id="f_'+k+'" value="'+esc(v)+'" '+attr+' placeholder="请输入">';
+}
+function select(k,v,list,attr=''){
+ return '<select id="f_'+k+'" '+attr+'>'+opts(list,v)+'</select>';
+}
+function radio(k,v,list){
+ return '<div class="radios">'+list.map(x=>'<label><input type="radio" name="'+k+'" value="'+x+'" '+(v===x?'checked':'')+'>'+x+'</label>').join('')+'</div>';
+}
+function row(k,control,required=false,label=names[k]){
+ return '<div class="row" id="row_'+k+'"><label for="f_'+k+'" class="'+(required?'req':'')+'">'+label+'</label><div>'+control+'</div></div>';
+}
+const f=k=>$('f_'+k);
+const val=k=>f(k)?.value.trim()??'';
+const checked=k=>$('editor').querySelector('input[name="'+k+'"]:checked')?.value||'';
+function openEditor(r){
+ original=r||null;
+ draft=r?{...r}:{...base(who,tab,''),customer:detail?customers[who]:'',party:detail?customers[who]:'',org:'',start:'',end:'',renew:'否',cycle:'按月',length:'1',paid:'否',settle:'',basis:'',day:'',days:'',month:''};
+ files=[...draft.files];
+ const d=draft,service=tab<2,client=tab===0;
+ const readonly=r&&status(r)==='已失效';
+ const txt=k=>'<textarea id="f_'+k+'" placeholder="请输入">'+esc(d[k])+'</textarea>';
+ const date=k=>input(k,d[k],'type="date" required');
+ const amount=row('amount','<div class="pair">'+select('currency',d.currency,currencies)+input('amount',d.amount,'type="number" min="0" step="0.01"')+'</div>',false,service?'合同额度':'金额');
+ const attachments=row('files','<div class="file"><button id="upload" type="button">上传</button><input id="fileInput" type="file" multiple hidden></div><div id="fileList"></div>',tab===2);
+ let left=row('no',input('no',d.no||(!service?'系统生成':''),service?'required':'readonly'),true)
+  +row('customer',select('customer',d.customer,customers,detail?'disabled':'required'),true)
+  +row('party',select('party',d.party,d.customer?[d.customer,titleFor(customers.indexOf(d.customer))]:[],'required'),true)
+  +row('org',select('org',d.org,orgs,'required'),true)
+  +row('template',radio('template',d.template,['标准','非标']),true);
+ let right='';
+ if(service){
+  left+=row('start','<div class="pair">'+date('start')+'<span>至</span>'+date('end')+'</div>',true,'有效期')
+   +row('renew',radio('renew',d.renew,['是','否']),true)
+   +'<div id="renewal">'+row('cycle',radio('cycle',d.cycle,['按年','按月','自定义']),true,'续约方式')+row('length','<div class="pair">'+input('length',d.length,'type="number" min="1" step="1"')+'<span id="unit"></span></div>',true,'续约时长')+row('custom',txt('custom'),true,'续约条款')+'</div>';
+  if(client){
+   left+=amount+row('settle',select('settle',d.settle,['月结','固定日期','按天'],d.credit?'required':''),Boolean(d.credit),'结算方式')
+     +'<div id="creditFields">'+row('basis',select('basis',d.basis,['实际开航','实际到港','实际到达','下单日期']),true,'基准日期')
+     +row('days',input('days',d.days,'type="number" min="0" step="1"'),true,'结算天数')+row('month',select('month',d.month,['N-2','N-1','N','N+1']),true,'结算月份')+row('day',input('day',d.day,'type="number" min="1" max="31" step="1"'),true,'结算日')+'</div>';
+   right=row('guarantee',input('guarantee',d.guarantee))+row('exchange',select('exchange',d.exchange,['开票日汇率','结算日汇率','固定汇率']))+row('court',select('court',d.court,courts))+row('other',input('other',d.other),true,'其他法院名称')+['lien','claim','special','advance'].map(k=>row(k,txt(k))).join('');
+   left+=row('memo',txt('memo'));
+  }else right=amount+row('memo',txt('memo'));
+ }else if(tab===2)right=['platform','company','person'].map(k=>row(k,txt(k))).join('');
+ else right=row('paydate',date('paydate'),true)+amount+row('paid',radio('paid',d.paid,['是','否']))+row('summary',txt('summary'));
+ left+=attachments;
+ const meta=r?'<div class="summary">合同状态　'+status(r)+'　　创建人　'+r.creator+'　'+r.created+'　　更新人　'+r.updater+'　'+r.updated+(r.voidAt?'　　作废时间　'+r.voidAt:'')+'</div>':'';
+ modal($('editor'),(r?'合同详情 · ':'新增')+types[tab],'<form id="contractForm" novalidate><div class="formgrid"><div>'+left+'</div><div>'+right+'</div></div>'+meta+'</form>',readonly?'<button data-close>关闭</button>':cancel+'<button id="save" class="primary">保存</button>');
+ $('upload').onclick=()=>$('fileInput').click();
+ $('fileInput').onchange=e=>{files.push(...e.target.files);e.target.value='';renderFiles(readonly)};
+ renderFiles(readonly);
+ f('customer').onchange=()=>{
+  const c=val('customer');f('party').innerHTML=opts(c?[c,titleFor(customers.indexOf(c))]:[],c);
+  f('party').disabled=!c;refreshForm();
+ };
+ f('party').disabled=!val('customer');
+ $('contractForm').onchange=e=>{
+  const key=e.target.name;
+  if(key==='renew'&&checked('renew')==='否'){
+   f('length').value='';f('custom').value='';
+   $('contractForm').querySelectorAll('[name=cycle]').forEach(x=>x.checked=false);
+  }
+  if(key==='cycle'){f('length').value='';f('custom').value=''}
+  if(e.target===f('settle')){
+   for(const key of ['basis','days','month','day'])f(key).value='';
+  }
+  if(e.target===f('court')&&val('court')!=='其他')f('other').value='';
+  refreshForm();
+ };
+ $('contractForm').oninput=e=>{
+  if(e.target===f('amount')&&tab<2&&e.target.value===''&&!e.target.validity.badInput)f('currency').value='';
+  refreshForm();
+ };
+ $('contractForm').onsubmit=e=>{e.preventDefault();if(!readonly)save()};
+ refreshForm();
+ if(readonly){
+  $('contractForm').querySelectorAll('input,select,textarea,button').forEach(x=>{if(!x.dataset.file)x.disabled=true});
+ }else $('save').onclick=save;
+}
+function renderFiles(readonly){
+ $('fileList').innerHTML=files.map((x,i)=>'<div class="file"><button type="button" class="link" data-file="'+i+'">'+esc(x.name)+'</button>'+(readonly?'':'<button type="button" data-remove="'+i+'">移除</button>')+'</div>').join('');
+ $('fileList').onclick=e=>{
+  if(e.target.dataset.file!==undefined)downloadFiles([files[+e.target.dataset.file]]);
+  if(e.target.dataset.remove!==undefined){files.splice(+e.target.dataset.remove,1);renderFiles(readonly)}
+ };
+}
+function refreshForm(){
+ if(tab>1)return;
+ const renewal=checked('renew')==='是';
+ $('renewal').hidden=!renewal;
+ $('row_custom').hidden=checked('cycle')!=='自定义';
+ $('row_length').hidden=checked('cycle')==='自定义'||!checked('cycle');
+ $('unit').textContent=checked('cycle')==='按年'?'年':'月';
+ if(tab===1)return;
+ $('row_other').hidden=val('court')!=='其他';
+ const enabled=Boolean(val('settle'));
+ $('creditFields').hidden=!enabled;
+ $('row_days').hidden=!['固定日期','按天'].includes(val('settle'));
+ $('row_month').hidden=$('row_day').hidden=val('settle')==='按天';
+}
+function error(message,field){
+ $('editor').querySelector('.error').textContent=message;
+ if(field){field.focus();field.scrollIntoView({block:'nearest'})}
+}
+function save(){
+ $('editor').querySelector('.error').textContent='';
+ const r={...draft,files:[...files],renew:checked('renew'),cycle:checked('cycle'),template:checked('template'),paid:checked('paid')};
+ for(const el of $('contractForm').querySelectorAll('[id^=f_]'))r[el.id.slice(2)]=el.value.trim();
+ if(!r.customer)return error('请选择客商名称',f('customer'));
+ if(!r.party||!r.org)return error('请选择甲方和乙方',!r.party?f('party'):f('org'));
+ if(tab<2){
+  if(!r.no)return error('请输入合同号',f('no'));
+  if(!r.start||!r.end||r.end<r.start)return error('请核对有效期，失效日不得早于生效日',f('start'));
+  if(r.renew==='是'){
+   if(!r.cycle)return error('请选择续约方式');
+   if(r.cycle==='自定义'&&!r.custom)return error('请输入自定义续约条款',f('custom'));
+   if(r.cycle!=='自定义'&&(!f('length').checkValidity()||!r.length||cutoff(r)==='Invalid Date'))return error('续约时长须为有效的正整数',f('length'));
+  }
+  if(!f('amount').checkValidity()||f('amount').validity.badInput)return error('金额须为非负数，最多两位小数',f('amount'));
+  if(!r.amount&&r.currency)return error('请填写金额或清空币种',f('amount'));
+  if(+r.amount>0&&!r.currency)return error('请选择合同额度币种',f('currency'));
+  if(r.amount!==''&&!r.currency)r.currency='CNY';
+  if(tab===0&&r.court==='其他'&&!r.other)return error('请填写具体法院名称',f('other'));
+ }else if(tab===2&&!files.length)return error('付款委托协议至少上传一个附件',$('upload'));
+ else if(tab===3&&!r.paydate)return error('请选择付款日期',f('paydate'));
+ if(tab>1&&!original)r.no=(tab===2?'WT-':'JH-')+(2000+r.id);
+ if(records.some(x=>x.id!==r.id&&x.customer===r.customer&&x.type===r.type&&x.no===r.no))return error('该客商下已存在相同合同号，请核对后重新填写',f('no'));
+ if(tab!==0)return commit(r);
+ if(!r.settle){
+  if(r.credit)return error('请选择结算方式',f('settle'));
+  for(const key of ['basis','days','month','day'])r[key]='';
+  return commit(r);
+ }
+ for(const k of ['settle','basis','days','month','day']){
+  if($('row_'+k).hidden){r[k]='';continue}
+  if(!r[k]||!f(k).checkValidity())return error('请填写有效的'+$('row_'+k).querySelector('label').textContent,f(k));
+ }
+ const old=creditFor(r.credit);
+ const unchanged=old&&original.customer===r.customer&&original.start===r.start&&cutoff(original)===cutoff(r);
+ const list=unchanged?[]:credits.filter(c=>!c.stopped&&c.customer===r.customer&&c.id!==r.credit&&c.start<=today&&c.end>=today&&overlap(r,c));
+ if(list.length)return chooseCredit(r,list);
+ confirmSync(r,old);
+}
+$('simulate').onclick=()=>{
+ const customer=detail?customers[who]:customers[1];
+ const sample={type:0,no:'HT-DEMO-01',customer,start:dateAt(0,1,1),end:dateAt(0,12,31),renew:'否',amount:'80000',currency:'CNY'};
+ const examples=credits.slice(1,3).map((record,index)=>({
+  ...record,id:index+1,customer,owner:null,contractNo:index?sample.no:null,amount:index?'50000':'100000',currency:'CNY',
+  start:index?dateAt(0,6,1):dateAt(-1,1,1),end:index?dateAt(1,6,30):dateAt(1,12,31)
+ }));
+ chooseCredit(sample,examples,true);
+};
+function chooseCredit(r,list,simulation=false){
+ const formatAmount=(amount,currency)=>amount===''?'未维护':Number(amount).toLocaleString('en-US',{maximumFractionDigits:0})+' '+currency;
+ const cards=list.map((c,index)=>{
+  const heading=simulation?(index===0?'当前信控':'新增信控'):c.settle;
+  const info=[
+   ['关联合同号',c.contractNo||ownerNo(c)],
+   ['信控有效期',c.start+' 至 '+c.end],
+   ...simulation?[['结算方式',c.settle]]:[],
+   ['基准日期',c.basis],
+   ['结算天数',c.days||'—'],
+   ['结算月份',c.month||'—'],
+   ['结算日',c.day||'—'],
+   ['授信额度',formatAmount(c.amount,c.currency)]
+  ];
+  const fields=info.map(([key,value])=>'<dt>'+key+'</dt><dd>'+esc(value)+'</dd>').join('');
+  return '<label class="creditOption"><span class="creditTitle"><input type="radio" name="target" value="'+c.id+'">'+esc(heading)+'</span>'
+   +'<dl class="creditInfo">'+fields+'</dl></label>';
+ }).join('');
+ const title=simulation?'信控日期重叠模拟':'选择信控记录';
+ const content='<div class="notice">信控有效期重叠，请选择一条信控记录</div><div class="creditOptions">'+cards+'</div><div id="impact"></div>';
+ modal($('confirm'),title,content,cancel+ok(simulation?'完成模拟':'确认并保存'),'choices');
+ $('ok').disabled=true;
+ let target;
+ $('confirm').querySelectorAll('input[name="target"]').forEach(input=>input.onchange=()=>{
+  target=list.find(c=>c.id===+input.value);
+  if(!simulation&&target.owner&&target.owner!==r.id){
+   $('impact').textContent='确认后，所选信控将从合同 '+ownerNo(target)+' 改为关联 '+r.no+'。';
+  }else $('impact').textContent='';
+  $('ok').disabled=false;
+ });
+ $('ok').onclick=()=>{
+  if(!target)return;
+  if(simulation){
+   $('confirm').close();
+   toast('模拟完成，未写入合同或信控数据');
+   return;
+  }
+  commit(r,target,true);
+ };
+}
+function source(r,selectedCredit){
+ const active=records.filter(x=>x.id!==r.id&&x.type===0&&x.customer===r.customer&&live(x)&&x.credit&&x.credit!==selectedCredit?.id);
+ if(live(r))active.push(r);
+ return active.sort((a,b)=>cutoff(b).localeCompare(cutoff(a)))[0];
+}
+function proposed(r,c){
+ const from=source(r,c);
+ if(!live(r)||!from||from.id!==r.id)return {amount:c?.amount??'',currency:c?.currency??'',from};
+ if(r.amount==='')return {amount:c?.amount||'0',currency:c?.amount?c.currency:'CNY',from};
+ return {amount:r.amount,currency:r.currency||'CNY',from};
+}
+function differs(c,next){return c&&c.amount!==''&&next.amount!==''&&(+c.amount!==+next.amount||c.currency!==next.currency)}
+function preview(r,c){
+ const next=proposed(r,c);
+ const alert=c?.owner&&c.owner!==r.id?'<div class="notice">该信控已关联 '+esc(ownerNo(c))+'，确认后将改为关联 '+esc(r.no)+'。</div>':'';
+ const message=!live(r)?'合同尚未生效或已失效，当前不写入授信。':next.from?.id!==r.id?'当前额度来源为 '+esc(next.from.no)+'，其截止日更晚。':r.amount===''&&c?.amount!==''&&c?'合同额度未填写，保留已有授信。':differs(c,next)?(+next.amount===0?'本次操作将授信额度调整为 0。':'本次保存将按合同额度重新同步，受影响订单将重新核算。'):'按合同额度同步至选中信控。';
+ return alert+'<div class="preview"><div>当前授信<b>'+money(c.amount,c.currency)+'</b></div>→<div>保存后授信<b>'+money(next.amount,next.currency)+'</b></div></div><div>'+message+'</div>';
+}
+function confirmSync(r,c){
+ if(c&&differs(c,proposed(r,c))){
+  modal($('confirm'),'确认调整授信额度',preview(r,c),cancel+ok('确认并保存'),'small');
+  $('ok').onclick=()=>commit(r,c);
+ }else commit(r,c);
+}
+function commit(r,c,chosen=false){
+ r.updated=stamp();r.updater=users[0];
+ if(!original)r.created=r.updated,r.creator=users[0];
+ let result='合同已保存';
+ if(tab===0&&r.settle){
+  const next=proposed(r,c);
+  const changed=differs(c,next);
+  if(!c){c={id:Math.max(0,...credits.map(x=>x.id))+1};credits.push(c)}
+  if(r.credit&&r.credit!==c.id)creditFor(r.credit).owner=null;
+  if(c.owner&&c.owner!==r.id){const prev=records.find(x=>x.id===c.owner);if(prev)prev.credit=null}
+  if(!chosen&&(!original||!r.credit||original.customer!==r.customer||original.start!==r.start||cutoff(original)!==cutoff(r))){c.start=r.start;c.end=cutoff(r)}
+  Object.assign(c,{customer:r.customer,owner:r.id,amount:next.amount,currency:next.currency,settle:r.settle,basis:r.basis,month:r.month,day:r.day,days:r.days,stopped:false});
+  r.credit=c.id;
+  if(!live(r))result='合同已保存，当前未写入授信';
+  else if(next.from?.id!==r.id)result='合同已保存，额度来源为 '+next.from.no;
+  else if(changed)result='已同步授信 '+money(c.amount,c.currency);
+  else result='合同已保存，授信 '+money(c.amount,c.currency);
+ }
+ records=records.filter(x=>x.id!==r.id);records.unshift(r);
+ $('confirm').close();$('editor').close();
+ selected.clear();page=1;sort='';query={};renderTabs();renderFilters();renderGrid();toast(result);
+}
+function showCredits(){
+ const rows=credits.filter(c=>!detail||c.customer===customers[who]);
+ modal($('confirm'),'信控管理','<div class="grid"><table><thead><tr><th>编号</th><th>客商名称</th><th>关联合同</th><th>结算方式</th><th>生效日期</th><th>失效日期</th><th>授信额度</th><th>操作</th></tr></thead><tbody>'+rows.map(c=>'<tr><td>'+c.id+'</td><td>'+esc(c.customer)+'</td><td>'+esc(ownerNo(c))+'</td><td>'+c.settle+'</td><td>'+c.start+'</td><td>'+c.end+'</td><td>'+money(c.amount,c.currency)+'</td><td>'+(c.stopped?'已停用':'<button class="link" data-edit="'+c.id+'">调整额度</button>')+'</td></tr>').join('')+'</tbody></table></div>'+(rows.length?'':'<p>暂无信控记录</p>'),'<button data-close>关闭</button>','wide');
+ $('confirm').querySelectorAll('[data-edit]').forEach(b=>b.onclick=()=>{
+  const c=creditFor(+b.dataset.edit);
+  modal($('confirm'),'调整授信额度','<p>'+esc(c.customer)+'　'+esc(ownerNo(c))+'</p>'+row('amount','<div class="pair">'+select('creditCurrency',c.currency,currencies)+input('creditAmount',c.amount,'type="number" min="0" step=".01" required')+'</div>',true,'授信额度')+'<p>调整后合同额度保持原值。</p>',cancel+ok('保存'),'small');
+  $('ok').onclick=()=>{
+   if(!val('creditCurrency')||!f('creditAmount').checkValidity())return $('confirm').querySelector('.error').textContent='请填写金额和币种';
+   c.amount=val('creditAmount');c.currency=val('creditCurrency');showCredits();
+  };
+ });
+}
+$('creditList').onclick=showCredits;
+$('add').onclick=()=>openEditor();
+switchView();
+</script>
+</body>
+</html>
