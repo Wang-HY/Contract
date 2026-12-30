@@ -168,8 +168,30 @@ const courts=['宁波海事法院','广州海事法院','上海海事法院','�
 const users=['蓝月','陈明','李佳','王磊'];
 const currencies=['CNY','USD','EUR','HKD','JPY','GBP'];
 const terms={"claim":"关于赔偿的约定，若在代理海运、陆运等运输过程中由于乙方过失导致的货物问题，包括丢失、损坏、落水等情况发生的，乙方按照问题发生的地点和区段依法赔偿货物合理的市场采购货值或货物减值损失。","advance":"乙方为甲方提供BOND清关，因为货物和资料问题被海关或其他部门罚没、征收反倾销税、退运、保证金等，甲方应自行承担，乙方先行垫付的，有权向甲方追偿，甲方应在10个工作日内支付相同金额给乙方；使用自有BOND清关不承担任何由于货物或BOND等原因引起的额外费用、责任和风险等，乙方先行支付的，有权向甲方追偿，甲方应在10个工作日内支付相同金额给乙方。","lien":"在乙方履行合同义务没有重大过失的情况下，甲方不应以任何非正当理由而拒付。在甲方未足额付款或指定的第三方未足额付款的情况下，乙方有权暂停为甲方提供后续服务并留置甲方的运输单据和货物，由此引起的损失和费用由甲方负责。"};
-const names={no:'合同号',customer:'客商名称',party:'甲方',org:'乙方',template:'模板类型',start:'生效日期',end:'失效日期',status:'合同状态',amount:'合同额度',currency:'合同额度币种',guarantee:'担保方',renew:'自动续约',court:'管辖法院',claim:'索赔条款',special:'特殊要求',exchange:'汇率折算',advance:'清关垫付款支付及时间',lien:'留置权条款',memo:'备注',platform:'第三方平台',company:'第三方公司',person:'个人',paydate:'付款日期',paid:'是否付款',summary:'摘要',files:'附件',creator:'创建人',created:'创建时间',updater:'更新人',updated:'更新时间'};
-const columns=[['template','start','end','status','amount','currency','guarantee','renew','court','claim','special','exchange','advance','lien','memo'],['start','end','status','renew','memo'],['status','platform','company','person'],['status','paydate','amount','currency','paid','summary']];
+const names={no:'合同号',customer:'客商名称',party:'甲方',org:'乙方',template:'模板类型',start:'生效日期',end:'失效日期',status:'合同状态',amount:'合同额度',currency:'合同额度币种',guarantee:'担保方',guaranteeSigning:'担保方签署情况',renew:'自动续约',court:'管辖法院',claim:'索赔条款',special:'特殊要求',exchange:'汇率折算',advance:'清关垫付款支付及时间',lien:'留置权条款',memo:'备注',platform:'第三方平台',company:'第三方公司',person:'个人',paydate:'付款日期',paid:'是否付款',summary:'摘要',files:'附件',creator:'创建人',created:'创建时间',updater:'更新人',updated:'更新时间'};
+const columns=[['template','start','end','status','amount','currency','guarantee','guaranteeSigning','renew','court','claim','special','exchange','advance','lien','memo'],['start','end','status','renew','memo'],['status','platform','company','person'],['status','paydate','amount','currency','paid','summary']];
+const settlementMonths=['月结','双月结','三月结','四月结','五月结','六月结','七月结','八月结','九月结','十月结','十一月结','十二月结'];
+const exchangeOptions=[
+ '按照付款当日10点中国人民银行公布的现汇卖出价执行',
+ '汇率按照付款当月第一个工作日10点中国银行公布的现汇卖出价执行',
+ '付款当月1日中国人民银行公布的汇率中间价执行',
+ '采用付款当日国家外汇管理局公布的人民币汇率中间价为付款汇率',
+ '汇率按照到港日当月第一个工作日的人民银行汇率中间价乘以1.002执行',
+ '汇率按照到港日当月第一个工作日的人民银行汇率中间价乘以1.005执行',
+ '汇率按照到港日当月第一个工作日的人民银行汇率中间价乘以1.01执行',
+ '汇率按照到港日当月第一个工作日的人民银行汇率中间价执行',
+ '汇率按照付款当天中国银行汇率(现汇买入价)折算',
+ '汇率按照入仓日当月人民银行平均汇率中间价执行，除非双方有其他书面约定。',
+ '汇率按照实际付款日当月第一个工作日的人民银行汇率中间价乘以1.002执行',
+ '汇率按照实际付款日中国银行当天汇率折算',
+ '美金费率按月初第一天与月底最后一天费率平均值作为当月汇率',
+ '汇率按照入仓当月第一个工作日的人民银行汇率中间价乘以1.005执行',
+ '按仓库所在地的外币进行结算',
+ '汇率按照入仓当月第一个工作日的人民银行汇率中间价乘以1.002执行',
+ '汇率按照业务发生当月第一个工作日的人民银行汇率中间价乘以1.002执行',
+ '汇率按照账单当月第一个工作日的人民银行汇率中间价乘以1.01执行',
+ '汇率按照入仓当月第一个工作日的人民银行汇率中间价执行，原则上以美金支付运费'
+];
 const today=new Date().toLocaleDateString('sv-SE');
 const dateAt=(y,m,d)=>new Date(+today.slice(0,4)+y,m-1,d).toLocaleDateString('sv-SE');
 const stamp=()=>new Date().toLocaleString('sv-SE');
@@ -203,16 +225,16 @@ customers.forEach((name,i)=>{
  if(i%8===3)r.party=titleFor(i);
  if(i%3===0)r.files=[attach(r.no+'.txt',r.no+' '+name+' 合同附件示例')];
  if(i===9)r.voidAt=stamp();
- if(i===0){r.credit=1;r.settle='月结';r.basis='实际开航';r.month='N-2';r.day='15'}
+ if(i===0){r.credit=1;r.settle='月结';r.basis='实际开航';r.month='月结';r.day='15'}
  records.push(r);
 });
 for(let i=0;i<9;i++)records.push({...base(i,1,'GY-'+(1001+i)),amount:'12000',currency:'CNY'});
 for(let i=0;i<5;i++)records.push({...base(i,2,'WT-'+(1001+i)),company:customers[i],files:[attach('付款委托协议-'+i+'.txt','付款委托协议示例')]});
 for(let i=0;i<6;i++)records.push({...base(i,3,'JH-'+(1001+i)),paydate:dateAt(0,12,20),amount:'5600',currency:'CNY',paid:i%2?'是':'否',summary:'海运费用'});
 credits=[
- {id:1,customer:customers[0],start:records[0].start,end:cutoff(records[0]),amount:'80000',currency:'CNY',settle:'月结',basis:'实际开航',month:'N-2',day:'15',owner:records[0].id},
- {id:2,customer:customers[1],start:dateAt(-1,1,1),end:dateAt(1,12,31),amount:'100000',currency:'CNY',settle:'月结',basis:'实际开航',month:'N-1',day:'20'},
- {id:3,customer:customers[1],start:dateAt(-1,6,1),end:dateAt(1,6,30),amount:'50000',currency:'USD',settle:'固定日期',basis:'实际到港',days:'1',month:'N-2',day:'12'}
+ {id:1,customer:customers[0],start:records[0].start,end:cutoff(records[0]),amount:'80000',currency:'CNY',settle:'月结',basis:'实际开航',month:'月结',day:'15',owner:records[0].id},
+ {id:2,customer:customers[1],start:dateAt(-1,1,1),end:dateAt(1,12,31),amount:'100000',currency:'CNY',settle:'月结',basis:'实际开航',month:'双月结',day:'20'},
+ {id:3,customer:customers[1],start:dateAt(-1,6,1),end:dateAt(1,6,30),amount:'50000',currency:'USD',settle:'固定日期',basis:'实际到港',days:'1',month:'三月结',day:'12'}
 ];
 const creditFor=id=>credits.find(c=>c.id===id);
 const ownerNo=c=>records.find(r=>r.id===c.owner)?.no||'—';
@@ -406,8 +428,8 @@ function openEditor(r){
   if(client){
    left+=amount+row('settle',select('settle',d.settle,['月结','固定日期','按天'],d.credit?'required':''),Boolean(d.credit),'结算方式')
      +'<div id="creditFields">'+row('basis',select('basis',d.basis,['实际开航','实际到港','实际到达','下单日期']),true,'基准日期')
-     +row('days',input('days',d.days,'type="number" min="0" step="1"'),true,'结算天数')+row('month',select('month',d.month,['N-2','N-1','N','N+1']),true,'结算月份')+row('day',input('day',d.day,'type="number" min="1" max="31" step="1"'),true,'结算日')+'</div>';
-   right=row('guarantee',input('guarantee',d.guarantee))+row('exchange',select('exchange',d.exchange,['开票日汇率','结算日汇率','固定汇率']))+row('court',select('court',d.court,courts))+row('other',input('other',d.other),true,'其他法院名称')+['lien','claim','special','advance'].map(k=>row(k,txt(k))).join('');
+     +row('days',input('days',d.days,'type="number" min="0" step="1"'),true,'结算天数')+row('month',select('month',d.month,settlementMonths),true,'结算月份')+row('day',input('day',d.day,'type="number" min="1" max="31" step="1"'),true,'结算日')+'</div>';
+   right=row('guarantee',input('guarantee',d.guarantee))+row('guaranteeSigning',txt('guaranteeSigning'))+row('exchange',select('exchange',d.exchange,exchangeOptions))+row('court',select('court',d.court,courts))+row('other',input('other',d.other),true,'其他法院名称')+['lien','claim','special','advance'].map(k=>row(k,txt(k))).join('');
    left+=row('memo',txt('memo'));
   }else right=amount+row('memo',txt('memo'));
  }else if(tab===2)right=['platform','company','person'].map(k=>row(k,txt(k))).join('');
